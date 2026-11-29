@@ -2,3 +2,48 @@
   -natural-hpadding: 2px;
   -minimum-hpadding: 2px;
 }
+
+/* Every menu row, the heading included: the same gap between the icon and
+ * the columns, so the heading's columns line up with the times below */
+.night-shift-row {
+  spacing: 12px;
+}
+
+/* Columns: the same width on every row, so they line up like a table.
+ * In px, not em: the heading's smaller bold font would make an em narrower
+ * there than in the rows. The divider and the local column only show when
+ * the location's UTC offset differs from this computer's. */
+.night-shift-column {
+  min-width: 96px;
+  text-align: left;
+}
+
+/* A thin vertical line between the two columns. Mid-grey at half
+ * strength, so it shows on both the light and the dark menu. */
+.night-shift-column-divider {
+  width: 1px;
+  background-color: rgba(128, 128, 128, 0.5);
+}
+
+/* "GMT-5:00": a small heading above the times */
+.night-shift-header {
+  /* Should I make this an option? */
+  /* padding-top: 4px; */
+  /* padding-bottom: 4px; */
+}
+
+.night-shift-header StLabel {
+  font-size: 0.95em;
+  font-weight: bold;
+}
+
+/* Sunrise and sunset rows */
+.night-shift-time {
+  /* Should I make this an option? */
+  /* padding-bottom: 4px; */
+}
+
+/* Digits all the same width, so 6:52 and 18:51 line up */
+.night-shift-time StLabel {
+  font-feature-settings: "tnum";
+}

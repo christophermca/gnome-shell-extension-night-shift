@@ -95,22 +95,33 @@ class FormatSunTime {
     }).format(date);
   }
 
-  // Label for one saved value.
+  // The parts of one saved value, for showing in columns.
   //
   // `value` is the ISO date-time nocturne-shift saves
   // ("2026-09-25T06:52:10-04:00"); `tzid` is the location's time zone
-  // ("America/New_York"). Shows the time at the location, and adds this
-  // computer's local time only when its UTC offset differs at that moment:
+  // ("America/New_York"). Returns
   //
-  //   "6:52 AM"                             same time zone
-  //   "6:30 AM +0530 | (9:00 PM -0400)"    different time zone
-  //   "6:30 AM +0530 | (9:00 PM -0400 -1 day)"  ...and the day before there
+  //   { time, offset, local, localOffset, days }
+  //
+  // where `time`/`offset` are at the location ("6:30 AM", "GMT+5:30") and
+  // `local`/`localOffset` on this computer ("9:00 PM", "GMT-4:00"). `local`
+  // is null when the two UTC offsets match at that moment: same time, one
+  // column. `days` is "-1 day", "+2 days" or "" when converting to local
+  // time crosses midnight (Kolkata's sunrise is the evening before in New
+  // York), like flight times.
   //
   // Returns null when there's nothing to show yet: the schema default
   // ("sunrise"/"sunset") before the first fetch. Plain "HH:MM", saved by
-  // nocturne-shift before 0.7.1, is shown as it is.
-  formatSunTime(value, tzid) {
-    if (/^\d{2}:\d{2}$/.test(value)) return value;
+  // nocturne-shift before 0.7.1, comes back as the location's time.
+  sunTimeParts(value, tzid) {
+    if (/^\d{2}:\d{2}$/.test(value))
+      return {
+        time: value,
+        offset: "",
+        local: null,
+        localOffset: "",
+        days: "",
+      };
 
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return null;
@@ -118,20 +129,39 @@ class FormatSunTime {
     const zone = validTimeZone(tzid);
     const offset = gmtOffset(date, zone);
     const localOffset = gmtOffset(date, undefined);
-
     const time = this._time(date, zone);
-    if (offset === localOffset) return time;
+    if (offset === localOffset)
+      return { time, offset, local: null, localOffset, days: "" };
 
-    // Converting to local time can cross midnight: Kolkata's sunrise is
-    // the evening before in New York. Mark that like flight times do.
-    let local = `${this._time(date, undefined)} ${localOffset}`;
-    const days = dayDifference(date, zone);
-    if (days !== 0) {
-      const sign = days > 0 ? "+" : "-";
-      const unit = Math.abs(days) === 1 ? "day" : "days";
-      local += ` ${sign}${Math.abs(days)} ${unit}`;
+    let days = "";
+    const difference = dayDifference(date, zone);
+    if (difference !== 0) {
+      const sign = difference > 0 ? "+" : "-";
+      const unit = Math.abs(difference) === 1 ? "day" : "days";
+      days = `${sign}${Math.abs(difference)} ${unit}`;
     }
-    return `${time} ${offset} | (${local})`;
+    return {
+      time,
+      offset,
+      local: this._time(date, undefined),
+      localOffset,
+      days,
+    };
+  }
+
+  // The same as one line of text:
+  //
+  //   "6:52 AM"                                    same time zone
+  //   "6:30 AM GMT+5:30 | (9:00 PM GMT-4:00)"      different time zone
+  //   "6:30 AM GMT+5:30 | (9:00 PM GMT-4:00 -1 day)"  ...and the day before
+  formatSunTime(value, tzid) {
+    const parts = this.sunTimeParts(value, tzid);
+    if (parts === null) return null;
+    if (parts.local === null) return parts.time;
+    const local = [parts.local, parts.localOffset, parts.days]
+      .filter(Boolean)
+      .join(" ");
+    return `${parts.time} ${parts.offset} | (${local})`;
   }
 }
 
