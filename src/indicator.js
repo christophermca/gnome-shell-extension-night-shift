@@ -4,6 +4,8 @@ import * as PopupMenu from "resource:///org/gnome/shell/ui/popupMenu.js";
 import GObject from "gi://GObject";
 import St from "gi://St";
 import Gio from "gi://Gio";
+import { gettext as _ } from "resource:///org/gnome/shell/extensions/extension.js";
+
 import {
   resolveHourCycle,
   FormatSunTime,
@@ -13,13 +15,14 @@ import {
 
 export const NightShiftIndicator = GObject.registerClass(
   class NightShiftIndicator extends PanelMenu.Button {
-    constructor(settings, name, fileIcon) {
+    constructor(settings, name, fileIcon, openPreferences) {
       super(0.0, name, false);
       this._settings = settings;
+      this.add_style_class_name("night-shift-indicator");
 
       let icon = new St.Icon({
         gicon: fileIcon,
-        style_class: "system-status-icon night-shift-indicator",
+        style_class: "system-status-icon night-shift-icon",
       });
 
       this.add_child(icon);
@@ -30,24 +33,31 @@ export const NightShiftIndicator = GObject.registerClass(
         activate: false,
       });
 
-      this._dataItem2 = new PopupMenu.PopupImageMenuItem(
+      this._sunrise = new PopupMenu.PopupImageMenuItem(
         "Initializing...",
         "daytime-sunrise-symbolic",
         { reactive: false, can_focus: false, activate: false },
       );
 
-      this._dataItem3 = new PopupMenu.PopupImageMenuItem(
+      this._sunset = new PopupMenu.PopupImageMenuItem(
         "Initializing...",
         "daytime-sunset-symbolic",
         { reactive: false, can_focus: false, activate: false },
       );
 
       this._headerRow.add_style_class_name("night-shift-header");
-      this._dataItem2.add_style_class_name("night-shift-time");
-      this._dataItem3.add_style_class_name("night-shift-time");
+      this._sunrise.add_style_class_name("night-shift-time");
+      this._sunset.add_style_class_name("night-shift-time");
       this.menu.addMenuItem(this._headerRow);
-      this.menu.addMenuItem(this._dataItem2);
-      this.menu.addMenuItem(this._dataItem3);
+
+      // Sunrise
+      this.menu.addMenuItem(this._sunrise);
+
+      // sunset
+      this.menu.addMenuItem(this._sunset);
+      // Horizontal separator line
+      this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+      this.menu.addAction(_("Preferences"), () => openPreferences());
 
       this.initialize();
     }
@@ -94,11 +104,11 @@ export const NightShiftIndicator = GObject.registerClass(
     }
 
     get sunrise() {
-      return this._dataItem2;
+      return this._sunrise;
     }
 
     get sunset() {
-      return this._dataItem3;
+      return this._sunset;
     }
 
     destroy() {

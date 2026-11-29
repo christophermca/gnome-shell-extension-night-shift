@@ -2,8 +2,9 @@
  * Every class starts with night-shift- so nothing else in the Shell changes.
  * No colours are set: text and icons keep the theme's, light or dark. */
 
-/* The panel button: the same spacing GNOME's own indicators use */
-.night-shift-indicator {
+/* The panel button: the same spacing GNOME's own indicators use.
+ * As specific as the theme's own rule (#panel .panel-button), so it wins. */
+#panel .panel-button.night-shift-indicator {
   -natural-hpadding: 6px;
   -minimum-hpadding: 2px;
 }
@@ -15,13 +16,13 @@
 }
 
 .night-shift-header StLabel {
-  font-size: 0.85em;
+  font-size: 0.95em;
   font-weight: bold;
 }
 
 /* Sunrise and sunset rows */
 .night-shift-time {
-  spacing: 12px; /* between the icon and the time */
+  spacing: 10px; /* between the icon and the time */
 }
 
 /* Digits all the same width, so 6:52 and 18:51 line up */
