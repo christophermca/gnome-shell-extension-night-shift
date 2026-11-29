@@ -16,13 +16,10 @@ export const NightShiftIndicator = GObject.registerClass(
     constructor(settings, name, fileIcon) {
       super(0.0, name, false);
       this._settings = settings;
-      this._minHpadding = 2;
-      this._natHpadding = 6;
-      this.width = 50;
 
       let icon = new St.Icon({
         gicon: fileIcon,
-        style_class: "system-status-icon night-shift-icon",
+        style_class: "system-status-icon night-shift-indicator",
       });
 
       this.add_child(icon);
@@ -45,6 +42,9 @@ export const NightShiftIndicator = GObject.registerClass(
         { reactive: false, can_focus: false, activate: false },
       );
 
+      this._headerRow.add_style_class_name("night-shift-header");
+      this._dataItem2.add_style_class_name("night-shift-time");
+      this._dataItem3.add_style_class_name("night-shift-time");
       this.menu.addMenuItem(this._headerRow);
       this.menu.addMenuItem(this._dataItem2);
       this.menu.addMenuItem(this._dataItem3);
