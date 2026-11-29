@@ -1,0 +1,30 @@
+/* Night Shift indicator. GNOME Shell loads this file with the extension.
+ * Every class starts with night-shift- so nothing else in the Shell changes.
+ * No colours are set: text and icons keep the theme's, light or dark. */
+
+/* The panel button: the same spacing GNOME's own indicators use */
+.night-shift-indicator {
+  -natural-hpadding: 6px;
+  -minimum-hpadding: 2px;
+}
+
+/* "GMT-5:00": a small heading above the times */
+.night-shift-header {
+  padding-top: 4px;
+  padding-bottom: 2px;
+}
+
+.night-shift-header StLabel {
+  font-size: 0.85em;
+  font-weight: bold;
+}
+
+/* Sunrise and sunset rows */
+.night-shift-time {
+  spacing: 12px; /* between the icon and the time */
+}
+
+/* Digits all the same width, so 6:52 and 18:51 line up */
+.night-shift-time StLabel {
+  font-feature-settings: "tnum";
+}

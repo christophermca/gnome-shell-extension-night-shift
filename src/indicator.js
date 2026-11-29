@@ -22,7 +22,7 @@ export const NightShiftIndicator = GObject.registerClass(
 
       let icon = new St.Icon({
         gicon: fileIcon,
-        style_class: "system-status-icon",
+        style_class: "system-status-icon night-shift-icon",
       });
 
       this.add_child(icon);
