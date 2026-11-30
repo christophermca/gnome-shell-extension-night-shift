@@ -201,6 +201,7 @@ export default class NightShiftExtension extends Extension {
         this._settings,
         this.metadata.name,
         fileIcon,
+        () => this.openPreferences(),
       );
 
       this._useGeoclueId = this._settings.connect(
@@ -217,9 +218,6 @@ export default class NightShiftExtension extends Extension {
 
       // Place indicator
       Main.panel.addToStatusArea(this.uuid, this._indicator, 0, "right");
-      this._indicator.menu.addAction(_("Preferences"), () =>
-        this.openPreferences(),
-      );
     } catch (e) {
       console.error(`[gnome-night-shift] Error in _handleIndicator: ${e}`);
     }
