@@ -5,14 +5,14 @@
 /* The panel button: the same spacing GNOME's own indicators use.
  * As specific as the theme's own rule (#panel .panel-button), so it wins. */
 #panel .panel-button.night-shift-indicator {
-  -natural-hpadding: 6px;
+  -natural-hpadding: 2px;
   -minimum-hpadding: 2px;
 }
 
 /* "GMT-5:00": a small heading above the times */
 .night-shift-header {
   padding-top: 4px;
-  padding-bottom: 2px;
+  padding-bottom: 4px;
 }
 
 .night-shift-header StLabel {
@@ -22,7 +22,8 @@
 
 /* Sunrise and sunset rows */
 .night-shift-time {
-  spacing: 10px; /* between the icon and the time */
+  spacing: 0.85em; /* between the icon and the time */
+  padding-bottom: 1px;
 }
 
 /* Digits all the same width, so 6:52 and 18:51 line up */
