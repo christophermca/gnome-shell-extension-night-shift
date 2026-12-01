@@ -19,13 +19,16 @@ function columnsRow(iconName, styleClass) {
     activate: false,
     style_class: `night-shift-row ${styleClass}`,
   });
-  // The heading gets an invisible icon of the same size, so its columns
-  // start where the rows' columns start
+
+  // Every row has an icon (the heading's too), so the columns start at
+  // the same place on every row. A row without an icon name gets an
+  // invisible one of the same size.
   const icon = new St.Icon({
     icon_name: iconName ?? "daytime-sunrise-symbolic",
     style_class: "popup-menu-icon night-shift-row-icon",
     opacity: iconName ? 255 : 0,
   });
+
   const location = columnLabel("night-shift-column");
   const divider = new St.Widget({
     style_class: "night-shift-column-divider",
@@ -159,10 +162,10 @@ export const NightShiftIndicator = GObject.registerClass(
 
       // null for the schema default ("sunrise", "sunset"), saved until the
       // first fetch
-      const rise = formatter.sunTimeParts(sunrise, tzid);
-      const set = formatter.sunTimeParts(sunset, tzid);
+      const sunriseObject = formatter.sunTimeParts(sunrise, tzid);
+      const sunsetObject = formatter.sunTimeParts(sunset, tzid);
 
-      if (rise === null || set === null) {
+      if (sunriseObject === null || sunsetObject === null) {
         this._header.location.text = _("Timezone");
         this._sunrise.location.text = _("Loading data...");
         this._sunset.location.text = _("Loading data...");
@@ -174,17 +177,24 @@ export const NightShiftIndicator = GObject.registerClass(
       // Offsets, not zone names: geoclue can place you just over a border
       // (Detroit -> Windsor, "America/Toronto"), where the name changes but
       // the offset, and so the time, doesn't.
-      const twoColumns = rise.local !== null || set.local !== null;
+      const twoColumns =
+        sunriseObject.local !== null || sunsetObject.local !== null;
 
-      this._header.location.text = rise.offset || _("Timezone");
-      this._header.local.text = `${_("Local")} ${rise.localOffset}`;
+      this._header.location.text = sunriseObject.offset || _("Timezone");
+      this._header.local.text = `${_("Local")} ${sunriseObject.localOffset}`;
 
-      this._sunrise.location.text = rise.time;
-      this._sunset.location.text = set.time;
-      this._sunrise.local.text = [rise.local ?? rise.time, rise.days]
+      this._sunrise.location.text = sunriseObject.time;
+      this._sunset.location.text = sunsetObject.time;
+      this._sunrise.local.text = [
+        sunriseObject.local ?? sunriseObject.time,
+        sunriseObject.days,
+      ]
         .filter(Boolean)
         .join(" ");
-      this._sunset.local.text = [set.local ?? set.time, set.days]
+      this._sunset.local.text = [
+        sunsetObject.local ?? sunsetObject.time,
+        sunsetObject.days,
+      ]
         .filter(Boolean)
         .join(" ");
 

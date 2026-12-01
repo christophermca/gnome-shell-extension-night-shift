@@ -26,21 +26,9 @@
 }
 
 /* "GMT-5:00": a small heading above the times */
-.night-shift-header {
-  /* Should I make this an option? */
-  /* padding-top: 4px; */
-  /* padding-bottom: 4px; */
-}
-
 .night-shift-header StLabel {
   font-size: 0.95em;
   font-weight: bold;
-}
-
-/* Sunrise and sunset rows */
-.night-shift-time {
-  /* Should I make this an option? */
-  /* padding-bottom: 4px; */
 }
 
 /* Digits all the same width, so 6:52 and 18:51 line up */
