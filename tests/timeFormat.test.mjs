@@ -156,6 +156,7 @@ test("a difference of more than one day says days", () => {
     process.env.TZ = "America/New_York";
   }
 });
+
 test("gmtOffset shows the location's offset as GMT±H:MM", async () => {
   const { gmtOffset } = await import("../src/timeFormat.js");
   const winter = new Date("2026-01-15T12:00:00Z");
@@ -169,4 +170,40 @@ test("gmtOffset shows the location's offset as GMT±H:MM", async () => {
   assert.equal(gmtOffset(winter, "Europe/London"), "GMT+0:00");
   assert.equal(gmtOffset(winter, "Pacific/Kiritimati"), "GMT+14:00");
   assert.equal(gmtOffset(winter, "America/St_Johns"), "GMT-3:30");
+});
+
+test("sunTimeParts: same offset gives one column", () => {
+  assert.deepEqual(h12.sunTimeParts(NEW_YORK_SUNRISE, "America/New_York"), {
+    time: "6:52 AM",
+    offset: "GMT-4:00",
+    local: null,
+    localOffset: "GMT-4:00",
+    days: "",
+  });
+  // another zone name with the same offset still counts as the same
+  assert.equal(
+    h23.sunTimeParts(NEW_YORK_SUNRISE, "America/Toronto").local,
+    null,
+  );
+});
+
+test("sunTimeParts: a different offset gives the local column", () => {
+  assert.deepEqual(
+    h12.sunTimeParts("2026-09-25T06:30:00+05:30", "Asia/Kolkata"),
+    {
+      time: "6:30 AM",
+      offset: "GMT+5:30",
+      local: "9:00 PM",
+      localOffset: "GMT-4:00",
+      days: "-1 day",
+    },
+  );
+  assert.equal(
+    h23.sunTimeParts("2026-09-25T06:55:00+01:00", "Europe/London").days,
+    "",
+  );
+});
+
+test("sunTimeParts: nothing to show yet gives null", () => {
+  assert.equal(h23.sunTimeParts("sunrise", ""), null);
 });
