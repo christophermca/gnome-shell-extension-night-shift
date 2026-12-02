@@ -29,7 +29,7 @@ const PROGRAM = "gnome-night-shift";
 const STALE_AFTER_HOURS = 48; // fetches run daily; allow a missed one
 // Oldest nocturne-shift this extension works with. Raise it when the
 // extension starts relying on something a newer version saves.
-const MIN_BACKEND_VERSION = "2.0.1";
+const MIN_NOCTURNE_SHIFT_VERSION = "2.0.3";
 
 // The extension doesn't start or stop anything: the user runs this once and
 // gnome-night-shift keeps the timers running from then on.
@@ -153,7 +153,7 @@ export default class NightShiftExtension extends Extension {
 
   // The timers run, but with an old nocturne-shift: it fetched recently
   // (the timestamp is fresh) yet saved an old version, or none at all,
-  // because versions before MIN_BACKEND_VERSION don't save one.
+  // because versions before MIN_NOCTURNE_SHIFT_VERSION don't save one.
 
   _remindUpgrade() {
     if (this._remindedUpgrade) return;
@@ -161,8 +161,8 @@ export default class NightShiftExtension extends Extension {
     if (Number.isNaN(last)) return; // not set up: _remindSetup() covers it
     const installed = this._settings.get_string("backend-version");
     const newEnough =
-      installed !== "" && versionAtLeast(installed, MIN_BACKEND_VERSION);
-    if (newEnough && sameMajor(installed, MIN_BACKEND_VERSION)) return;
+      installed !== "" && versionAtLeast(installed, MIN_NOCTURNE_SHIFT_VERSION);
+    if (newEnough && sameMajor(installed, MIN_NOCTURNE_SHIFT_VERSION)) return;
     this._remindedUpgrade = true;
     // newer major version: the extension is behind, not the backend
     Main.notify(
