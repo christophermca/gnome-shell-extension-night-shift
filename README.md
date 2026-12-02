@@ -15,7 +15,7 @@ The extension detects whether it is currently day or night at your location and 
 
 - GNOME Shell 49+
 - Internet connection
-- gnome-night-shift >= 0.6.8
+- gnome-night-shift >= 1.0.3
 
 ### Optional
 - Geoclue 2.0 (Included with gnome)
