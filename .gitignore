@@ -1,5 +1,6 @@
 *.zip
 venv
+docs/*.mp4
 **/__pytest__
 **/*.egg-info/*
 src/schemas/*.compiled
