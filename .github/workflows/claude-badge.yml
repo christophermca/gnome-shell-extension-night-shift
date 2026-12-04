@@ -1,7 +1,7 @@
 name: Claude badge
 
-# Share of the lines in src/ last changed by a commit with a
-# "Co-Authored-By: Claude" trailer, vs. the rest, published as JSON on the
+# Share of the lines in src/ last changed by an AI-assisted commit (one with a
+# "Co-Authored-By: Claude" trailer), published as JSON on the
 # badges branch for the README badge (shields.io endpoint badge).
 on:
   push:
@@ -43,11 +43,10 @@ jobs:
                   total += 1
                   by_claude += cache[sha]
           pct = round(100 * by_claude / total) if total else 0
-          by_human = 100 - pct
-          print(f"Claude {by_claude}/{total} lines = {pct}%, Human {by_human}%")
+          print(f"AI-assisted: {by_claude}/{total} lines = {pct}%")
           json.dump({"schemaVersion": 1,
-                     "label": "Code Authored By",
-                     "message": f"Human {by_human}% · Claude {pct}%",
+                     "label": "AI-assisted code",
+                     "message": f"{pct}%",
                      "labelColor": "555555",
                      "color": "D97757"},
                     open("/tmp/claude.json", "w"))
