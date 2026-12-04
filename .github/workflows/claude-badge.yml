@@ -46,8 +46,8 @@ jobs:
           by_human = 100 - pct
           print(f"Claude {by_claude}/{total} lines = {pct}%, Human {by_human}%")
           json.dump({"schemaVersion": 1,
-                     "label": "Code authored by",
-                     "message": f"Claude {pct}% · Human {by_human}%",
+                     "label": "Code Authored By",
+                     "message": f"Human {by_human}% · Claude {pct}%",
                      "labelColor": "555555",
                      "color": "D97757"},
                     open("/tmp/claude.json", "w"))
