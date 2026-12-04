@@ -1,7 +1,7 @@
 # 🌙 Night Shift - GNOME Extension
 
 [![Get it on GNOME Extensions](https://img.shields.io/badge/GNOME_Extensions-Get_it-4A86CF?logo=gnome&logoColor=white)](https://extensions.gnome.org/extension/10653/night-shift/)
-[![Code written by Human vs. Claude](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/christophermca/gnome-shell-extension-night-shift/badges/claude.json)](https://github.com/christophermca/gnome-shell-extension-night-shift/actions/workflows/claude-badge.yml)
+[![AI-assisted code](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/christophermca/gnome-shell-extension-night-shift/badges/claude.json)](https://github.com/christophermca/gnome-shell-extension-night-shift/actions/workflows/claude-badge.yml)
 
 Night Shift is a GNOME Shell extension that automatically switches your desktop between **Day** and **Night** modes (Light and Dark themes).
 The extension detects whether it is currently day or night at your location and applies the appropriate mode automatically.
