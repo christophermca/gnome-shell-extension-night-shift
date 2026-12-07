@@ -1,15 +1,15 @@
 name: AI-assisted code badge
 
-# Share of the lines last changed by an AI-assisted commit (one with a
-# Co-Authored-By trailer naming one of AI_NAMES), published as JSON on the
-# badges branch for a shields.io endpoint badge. Public repos only: shields.io
-# can't read raw files from a private repo.
+# Publishes the share of AI-assisted lines as a shields.io endpoint badge:
+# .github/scripts/ai_assisted_badge.py writes the JSON, this pushes it to the
+# badges branch. Public repos only: shields.io can't read a private repo.
 #
 # README:
 # [![AI-assisted code](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/OWNER/REPO/badges/ai-assisted.json)](https://github.com/OWNER/REPO/actions/workflows/ai-assisted-badge.yml)
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -20,74 +20,39 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PATHS: "src"                           # space-separated folders to count
-  EXTENSIONS: ".js .css .xml .py"        # file types to count
-  AI_NAMES: "Claude"                     # co-author names that count as AI, e.g. "Claude Copilot"
+  PATHS: "src"                         # folders to count
+  EXTENSIONS: ".js .css .xml .py"      # file types to count
+  AI_NAMES: "Claude"                   # co-author names that count as AI
+  BADGE_FILE: ${{ github.workspace }}/../ai-assisted.json   # outside the checkout
 
 jobs:
   badge:
-    # The default branch only, whatever it's called
-    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # git blame needs the full history
 
-      - name: Count the lines
+      - name: Count AI-assisted lines
+        run: python3 .github/scripts/ai_assisted_badge.py
+
+      - name: Switch to the badges branch
         run: |
-          python3 - <<'EOF'
-          import json, os, re, subprocess, sys
-
-          def git(*args):
-              return subprocess.run(["git", *args], check=True,
-                                    capture_output=True, text=True).stdout
-
-          paths = os.environ["PATHS"].split()
-          exts = tuple(os.environ["EXTENSIONS"].split())
-          names = "|".join(map(re.escape, os.environ["AI_NAMES"].split()))
-          ai = re.compile(rf"^co-authored-by:\s*({names})\b", re.I | re.M)
-
-          blame = ["blame", "--porcelain"]
-          if os.path.exists(".git-blame-ignore-revs"):   # skip formatting commits
-              blame += ["--ignore-revs-file", ".git-blame-ignore-revs"]
-
-          files = [f for f in git("ls-files", "--", *paths).splitlines()
-                   if f.endswith(exts)]
-          if not files:
-              sys.exit(f"::error::no {' '.join(exts)} files under {' '.join(paths)}: set PATHS and EXTENSIONS")
-
-          cache, total, by_ai = {}, 0, 0
-          for f in files:
-              for line in git(*blame, "HEAD", "--", f).splitlines():
-                  m = re.match(r"^([0-9a-f]{40}) \d+ \d+", line)
-                  if not m:
-                      continue
-                  sha = m.group(1)
-                  if sha not in cache:
-                      cache[sha] = bool(ai.search(git("log", "-1", "--format=%B", sha)))
-                  total += 1
-                  by_ai += cache[sha]
-          pct = round(100 * by_ai / total) if total else 0
-          print(f"AI-assisted: {by_ai}/{total} lines in {len(files)} files = {pct}%")
-          json.dump({"schemaVersion": 1,
-                     "label": "AI-assisted code",
-                     "message": f"{pct}%",
-                     "labelColor": "555555",
-                     "color": "D97757"},
-                    open("/tmp/ai-assisted.json", "w"))
-          EOF
-
-      - name: Publish to the badges branch
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git ls-remote --exit-code --heads origin badges >/dev/null; then
             git switch badges
           else
             git switch --orphan badges
           fi
-          cp /tmp/ai-assisted.json ai-assisted.json
+
+      - name: Publish the badge
+        run: |
+          cp "$BADGE_FILE" ai-assisted.json
           git add ai-assisted.json
-          git diff --cached --quiet || git commit -qm "Update AI-assisted code badge"
+          if git diff --cached --quiet; then
+            echo "Badge unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Update AI-assisted code badge"
           git push origin badges
