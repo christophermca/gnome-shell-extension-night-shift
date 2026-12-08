@@ -1,19 +1,18 @@
 import Gio from "gi://Gio";
 import Gtk from "gi://Gtk";
-import GLib from "gi://GLib";
 import Adw from "gi://Adw";
-import GObject from "gi://GObject";
 
 import {
   ExtensionPreferences,
   gettext,
 } from "resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js";
 
-const staticLocationRegex = /^-?\d{1,3}\.\d+$/;
-
 export default class NightShiftPreferences extends ExtensionPreferences {
   fillPreferencesWindow(window) {
     window._settings = this.getSettings();
+    const staticLocationDescription = gettext(
+      "Set the location 'Night Shift' will use to determine sunset/sunrise. Note: This will not affect the computer's clock",
+    );
 
     // Create GUI
     const page = new Adw.PreferencesPage({
@@ -96,14 +95,14 @@ export default class NightShiftPreferences extends ExtensionPreferences {
     const locationSettingsSubgroup = new Adw.PreferencesGroup({
       title: gettext("Static Location (Manual)"),
       description: gettext(
-        "Set the location 'Night Shift' will use to determine sunset/sunrise. Note: This will not affect the computers clock",
+        "Set the location 'Night Shift' will use to determine sunset/sunrise. Note: This will not affect the computer's clock",
       ),
       margin_top: 12,
     });
 
     //ROWS
     const showIndicator = new Adw.SwitchRow({
-      title: gettext("Show Indicator"),
+      title: gettext("Show indicator"),
       subtitle: gettext("Whether to show the panel indicator"),
     });
 
@@ -186,7 +185,7 @@ export default class NightShiftPreferences extends ExtensionPreferences {
     function coordinateRow(title, key, limit) {
       const row = new Adw.EntryRow({
         title: title,
-        showApplyButton: true,
+        show_apply_button: true,
         input_purpose: Gtk.InputPurpose.NUMBER,
       });
 
@@ -199,6 +198,7 @@ export default class NightShiftPreferences extends ExtensionPreferences {
 
         if (!isValid) {
           displayError(row, limit);
+          return; //does not save anything
         }
 
         clearError(row);
@@ -214,17 +214,17 @@ export default class NightShiftPreferences extends ExtensionPreferences {
 
     function clearError(row) {
       row.remove_css_class("error");
-      locationSettingsSubgroup.set_description("");
+      locationSettingsSubgroup.set_description(staticLocationDescription);
     }
 
     function displayError(row, limit) {
+      row.add_css_class("error");
       locationSettingsSubgroup.set_description(
-        gettext(
-          "invalid format, Coordinates are formatted as a double i.e ('40.231')",
+        gettext("Enter a number from %d to %d e.g. 45.123").format(
+          -limit,
+          limit,
         ),
       );
-      row.add_css_class("error").format(-limit, limit);
-      return;
     }
   }
 }
