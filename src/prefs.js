@@ -13,6 +13,8 @@ const staticLocationRegex = /^-?\d{1,3}\.\d+$/;
 
 export default class NightShiftPreferences extends ExtensionPreferences {
   fillPreferencesWindow(window) {
+    window._settings = this.getSettings();
+
     // Create GUI
     const page = new Adw.PreferencesPage({
       title: gettext("General"),
@@ -112,15 +114,13 @@ export default class NightShiftPreferences extends ExtensionPreferences {
       ),
     });
 
-    const latitude = new Adw.EntryRow({
-      title: gettext("Latitude"),
-      showApplyButton: true,
-    });
+    const latitude = coordinateRow(gettext("Latitude"), "static-latitude", 90);
 
-    const longitude = new Adw.EntryRow({
-      title: gettext("Longitude"),
-      showApplyButton: true,
-    });
+    const longitude = coordinateRow(
+      gettext("Longitude"),
+      "static-longitude",
+      180,
+    );
 
     general.add(showIndicator);
     general.add(displayTimeFormat);
@@ -137,7 +137,6 @@ export default class NightShiftPreferences extends ExtensionPreferences {
     page.add(locationSettings);
 
     // Bind to events
-    window._settings = this.getSettings();
     window._settings.bind(
       "show-indicator",
       showIndicator,
@@ -149,20 +148,6 @@ export default class NightShiftPreferences extends ExtensionPreferences {
       "use-geoclue",
       useGeoclue,
       "active",
-      Gio.SettingsBindFlags.DEFAULT,
-    );
-
-    window._settings.bind(
-      "static-latitude",
-      latitude,
-      "text",
-      Gio.SettingsBindFlags.DEFAULT,
-    );
-
-    window._settings.bind(
-      "static-longitude",
-      longitude,
-      "text",
       Gio.SettingsBindFlags.DEFAULT,
     );
 
@@ -195,43 +180,51 @@ export default class NightShiftPreferences extends ExtensionPreferences {
       locationSettingsSubgroup.set_sensitive(switchRowIsDisabled);
     });
 
-    latitude.connect("changed", (row) => {
-      const coord = row.get_text();
-      const isValid = staticLocationRegex.test(coord);
-      if (isValid) {
-        clearError(latitude);
-        window._settings.set_string("static-latitude", coord);
-      } else {
-        displayError(latitude);
-      }
-    });
-
-    longitude.connect("changed", (row) => {
-      const coord = row.get_text();
-      const isValid = staticLocationRegex.test(coord);
-      if (isValid) {
-        clearError(longitude);
-        window._settings.set_string("static-longitude", coord);
-      } else {
-        displayError(longitude);
-      }
-    });
-
     const useGeoclueDisabled = !useGeoclue.get_active();
     locationSettingsSubgroup.set_sensitive(useGeoclueDisabled);
+
+    function coordinateRow(title, key, limit) {
+      const row = new Adw.EntryRow({
+        title: title,
+        showApplyButton: true,
+        input_purpose: Gtk.InputPurpose.NUMBER,
+      });
+
+      window._settings.bind(key, row, "text", Gio.SettingsBindFlags.GET);
+      row.connect("apply", (row) => {
+        const coord = row.get_text().trim();
+        const value = Number(coord);
+        const isValid =
+          coord !== "" && Number.isFinite(value) && Math.abs(value) <= limit;
+
+        if (!isValid) {
+          displayError(row, limit);
+        }
+
+        clearError(row);
+        window._settings.set_string(key, coord);
+      });
+
+      row.connect("changed", () => {
+        clearError(row);
+      });
+
+      return row;
+    }
 
     function clearError(row) {
       row.remove_css_class("error");
       locationSettingsSubgroup.set_description("");
     }
 
-    function displayError(row) {
+    function displayError(row, limit) {
       locationSettingsSubgroup.set_description(
         gettext(
           "invalid format, Coordinates are formatted as a double i.e ('40.231')",
         ),
       );
-      row.add_css_class("error");
+      row.add_css_class("error").format(-limit, limit);
+      return;
     }
   }
 }
