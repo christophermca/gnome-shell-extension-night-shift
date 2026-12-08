@@ -23,7 +23,7 @@ export default class NightShiftPreferences extends ExtensionPreferences {
     const general = new Adw.PreferencesGroup({
       title: gettext("Preferences"),
       description: gettext("Configure the extension"),
-      seperate_rows: true,
+      separate_rows: true,
     });
 
     /*
@@ -87,17 +87,16 @@ export default class NightShiftPreferences extends ExtensionPreferences {
     const locationSettings = new Adw.PreferencesGroup({
       title: gettext("Location Settings"),
       description: gettext(
-        "Configure how 'Night shift' determines user's location.",
+        "Configure how 'Night Shift' determines user's location.",
       ),
     });
-    locationSettings.add_css_class("boxed-list");
 
     const locationSettingsSubgroup = new Adw.PreferencesGroup({
       title: gettext("Static Location (Manual)"),
       description: gettext(
-        "Set the location 'Night shift' will use to determine sunset/sunrise. Note: This will not affect the computers clock",
+        "Set the location 'Night Shift' will use to determine sunset/sunrise. Note: This will not affect the computers clock",
       ),
-      margin_top: 24,
+      margin_top: 12,
     });
 
     //ROWS
@@ -228,7 +227,9 @@ export default class NightShiftPreferences extends ExtensionPreferences {
 
     function displayError(row) {
       locationSettingsSubgroup.set_description(
-        "invalid format, Coordinates are formatted as a double i.e ('40.231')",
+        gettext(
+          "invalid format, Coordinates are formatted as a double i.e ('40.231')",
+        ),
       );
       row.add_css_class("error");
     }
