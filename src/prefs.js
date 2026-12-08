@@ -23,6 +23,7 @@ export default class NightShiftPreferences extends ExtensionPreferences {
     const general = new Adw.PreferencesGroup({
       title: gettext("Preferences"),
       description: gettext("Configure the extension"),
+      seperate_rows: true,
     });
 
     /*
@@ -96,7 +97,7 @@ export default class NightShiftPreferences extends ExtensionPreferences {
       description: gettext(
         "Set the location 'Night shift' will use to determine sunset/sunrise. Note: This will not affect the computers clock",
       ),
-      margin_top: 2,
+      margin_top: 24,
     });
 
     //ROWS
