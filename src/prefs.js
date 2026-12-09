@@ -94,9 +94,7 @@ export default class NightShiftPreferences extends ExtensionPreferences {
 
     const locationSettingsSubgroup = new Adw.PreferencesGroup({
       title: gettext("Static Location (Manual)"),
-      description: gettext(
-        "Set the location 'Night Shift' will use to determine sunset/sunrise. Note: This will not affect the computer's clock",
-      ),
+      description: staticLocationDescription,
       margin_top: 12,
     });
 
