@@ -41,41 +41,14 @@ The extension detects whether it is currently day or night at your location and 
    enable the extension in the Extensions app
 4. Ensure location services are enabled in GNOME Settings (GNOME uses Geoclue 2.0 for location detection)
 
+
 ## Post-Install steps
 
 ### Install Dependencies
 
-```bash
-pipx install --system-site-packages gnome-night-shift
+```sh
+curl -fsSL https://raw.githubusercontent.com/christophermca/gnome-shell-extension-night-shift/main/scripts/install-night-shift-services.sh | sh
 ```
-
-### Set up the timers (once)
-
-After installing the extension, run this once in a terminal:
-
-```bash
-gnome-night-shift setup
-```
-
-This creates the systemd timers that fetch the sunrise and sunset times and
-check for day or night. They keep running from then on; the extension reads
-the results and switches the theme. If the timers aren't set up yet, the
-extension shows a notification with this command.
-
-To remove the timers, for example after uninstalling the extension:
-
-```bash
-gnome-night-shift teardown
-```
-
-### Updating
-
-```bash
-pipx upgrade gnome-night-shift
-```
-
-The timers pick up the new version on their next run. If the extension shows
-"Night Shift needs a newer gnome-night-shift", this is the command it means.
 
 ## Usage
 
