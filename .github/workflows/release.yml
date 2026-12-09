@@ -2,8 +2,8 @@ name: Release
 
 # Runs when a version tag is pushed (e.g. `make release VERSION=0.5.4`, then
 # `git push origin HEAD v0.5.4`). Fails if metadata.json's version-name doesn't
-# match the tag; otherwise builds the zip and attaches it to a GitHub Release,
-# ready to upload to extensions.gnome.org.
+# match the tag; otherwise builds the zip and attaches it to a draft GitHub
+# Release. Publish the draft, then upload the zip to extensions.gnome.org.
 on:
   push:
     tags: ["v*"]
