@@ -50,4 +50,5 @@ jobs:
             night-shift@christophermca.github.io.zip \
             --title "Night Shift ${GITHUB_REF_NAME#v}" \
             --generate-notes \
-            --draft
+            --draft \
+            --prerelease
