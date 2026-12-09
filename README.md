@@ -41,13 +41,46 @@ The extension detects whether it is currently day or night at your location and 
    enable the extension in the Extensions app
 4. Ensure location services are enabled in GNOME Settings (GNOME uses Geoclue 2.0 for location detection)
 
-
 ## Post-Install steps
 
-### Install Dependencies
+### Install the companion service (gnome-night-shift)
+
+Night Shift needs a small background service, gnome-night-shift, that
+fetches the sunrise and sunset times. Install it and start its timers with:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/christophermca/gnome-shell-extension-night-shift/main/scripts/install-night-shift-services.sh | sh
+```
+
+**Note**: The script installs pipx and PyGObject if they're missing (asking for your
+password), installs gnome-night-shift with pipx, and runs `gnome-night-shift setup`.
+[Read it first](scripts/install-night-shift-services.sh) if you like.
+
+<details>
+<summary>Install by hand instead</summary>
+
+```sh
+pipx install --python /usr/bin/python3 --system-site-packages gnome-night-shift
+gnome-night-shift setup
+```
+
+</details>
+
+### Updating the companion service
+
+Run the install command again, or:
+
+```sh
+pipx upgrade gnome-night-shift
+```
+
+### Uninstalling the companion service
+
+Stop and remove the timers, then remove the package:
+
+```sh
+gnome-night-shift teardown
+pipx uninstall gnome-night-shift
 ```
 
 ## Usage

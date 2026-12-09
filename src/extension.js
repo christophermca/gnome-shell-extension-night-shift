@@ -36,7 +36,7 @@ const MAX_NOCTURNE_SHIFT_MAJOR_VERSION = "3";
 // gnome-night-shift keeps the timers running from then on.
 const SETUP_HINT =
   "To fetch sunrise and sunset times, run once in a terminal: " +
-  "pipx install --system-site-packages gnome-night-shift && gnome-night-shift setup";
+  "curl -fsSL https://raw.githubusercontent.com/christophermca/gnome-shell-extension-night-shift/main/scripts/install-night-shift-services.sh | sh";
 
 const UPGRADE_HINT =
   "Night Shift needs a newer gnome-night-shift. Run in a terminal: pipx upgrade gnome-night-shift";
