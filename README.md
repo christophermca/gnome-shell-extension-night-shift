@@ -43,39 +43,45 @@ The extension detects whether it is currently day or night at your location and 
 
 ## Post-Install steps
 
-### Install Dependencies
+### Install the companion service (gnome-night-shift)
 
-```bash
-pipx install --system-site-packages gnome-night-shift
+Night Shift needs a small background service, gnome-night-shift, that
+fetches the sunrise and sunset times. Install it and start its timers with:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/christophermca/gnome-shell-extension-night-shift/main/scripts/install-night-shift-services.sh | sh
 ```
 
-### Set up the timers (once)
+**Note**: The script installs pipx and PyGObject if they're missing (asking for your
+password), installs gnome-night-shift with pipx, and runs `gnome-night-shift setup`.
+[Read it first](scripts/install-night-shift-services.sh) if you like.
 
-After installing the extension, run this once in a terminal:
+<details>
+<summary>Install by hand instead</summary>
 
-```bash
+```sh
+pipx install --python /usr/bin/python3 --system-site-packages gnome-night-shift
 gnome-night-shift setup
 ```
 
-This creates the systemd timers that fetch the sunrise and sunset times and
-check for day or night. They keep running from then on; the extension reads
-the results and switches the theme. If the timers aren't set up yet, the
-extension shows a notification with this command.
+</details>
 
-To remove the timers, for example after uninstalling the extension:
+### Updating the companion service
 
-```bash
-gnome-night-shift teardown
-```
+Run the install command again, or:
 
-### Updating
-
-```bash
+```sh
 pipx upgrade gnome-night-shift
 ```
 
-The timers pick up the new version on their next run. If the extension shows
-"Night Shift needs a newer gnome-night-shift", this is the command it means.
+### Uninstalling the companion service
+
+Stop and remove the timers, then remove the package:
+
+```sh
+gnome-night-shift teardown
+pipx uninstall gnome-night-shift
+```
 
 ## Usage
 
