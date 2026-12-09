@@ -34,6 +34,14 @@ if ! command -v pipx >/dev/null 2>&1 || ! /usr/bin/python3 -c 'import gi' 2>/dev
   fi
 fi
 
+if pipx list --short 2>/dev/null | grep -q '^gnome-night-shift '; then
+  message "Upgrading gnome-night-shift..."
+  pipx upgrade gnome-night-shift
+else
+  message "Installing gnome-night-shift..."
+  pipx install --system-site-packages gnome-night-shift
+fi
+#
 # The Python gnome-night-shift was installed with must be able to load PyGObject
 venv_python="$(pipx environment --value PIPX_LOCAL_VENVS)/gnome-night-shift/bin/python"
 
