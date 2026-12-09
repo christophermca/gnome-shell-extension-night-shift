@@ -10,6 +10,9 @@ import {
 export default class NightShiftPreferences extends ExtensionPreferences {
   fillPreferencesWindow(window) {
     window._settings = this.getSettings();
+    const staticLocationDescription = gettext(
+      "Set the location 'Night Shift' will use to determine sunset/sunrise. Note: This will not affect the computer's clock",
+    );
 
     // Create GUI
     const page = new Adw.PreferencesPage({
@@ -211,12 +214,12 @@ export default class NightShiftPreferences extends ExtensionPreferences {
 
     function clearError(row) {
       row.remove_css_class("error");
-      row.set_tooptip_text(null);
+      locationSettingsSubgroup.set_description(staticLocationDescription);
     }
 
     function displayError(row, limit) {
       row.add_css_class("error");
-      row.set_tooltip_text(
+      locationSettingsSubgroup.set_description(
         gettext("Enter a number from %d to %d e.g. 45.123").format(
           -limit,
           limit,
