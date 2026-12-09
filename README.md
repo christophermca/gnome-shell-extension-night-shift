@@ -17,7 +17,7 @@ The extension detects whether it is currently day or night at your location and 
 ## Requirements
 
 - GNOME Shell 49+
-- Internet connection
+- Internet connection (**required** used one time to get the times for sunrise/sunset for the provided location)
 - gnome-night-shift >= 1.0.3
 
 ### Optional
