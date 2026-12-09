@@ -11,7 +11,7 @@
 ## Branches
 - `main`             ... default branch
 - `dev`              ... active development branch
-- `badge`            ... Branch specifically used to handle generating the `ai-assisted-badge: n%`
+- `badges`           ... Branch specifically used to handle generating the `ai-assisted-badge: n%`
 - `<feature-branch>` ... created for specific feature (delete after merging into `dev`)
 
 
