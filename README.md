@@ -1,4 +1,4 @@
-# 🌙 Night Shift - GNOME Extension
+# ![icon](icons-src/night-shift-ringed-symbolic.png) Night Shift - GNOME Extension
 
 [![Get it on GNOME Extensions](https://img.shields.io/badge/GNOME_Extensions-Get_it-4A86CF?logo=gnome&logoColor=white)](https://extensions.gnome.org/extension/10653/night-shift/)
 [![AI-assisted code](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/christophermca/gnome-shell-extension-night-shift/badges/ai-assisted.json)](https://github.com/christophermca/gnome-shell-extension-night-shift/actions/workflows/ai-assisted-badge.yml)
