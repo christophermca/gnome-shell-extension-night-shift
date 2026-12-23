@@ -29,6 +29,7 @@ const PROGRAM = "gnome-night-shift";
 const STALE_AFTER_HOURS = 48; // fetches run daily; allow a missed one
 // Oldest nocturne-shift this extension works with. Raise it when the
 // extension starts relying on something a newer version saves.
+const SUPPORTED_MAJORS = ["2", "3"];
 const MIN_NOCTURNE_SHIFT_VERSION = "2.0.3";
 const MAX_NOCTURNE_SHIFT_MAJOR_VERSION = "3";
 
