@@ -52,5 +52,9 @@
       <summary>nocturne-shift version that last fetched the times</summary>
       <default>""</default>
     </key>
+    <key name="services-version" type="s">
+      <summary>gnome-night-shift version that last fetched sunrise/sunset times</summary>
+      <default>""</default>
+    </key>
   </schema>
 </schemalist>
