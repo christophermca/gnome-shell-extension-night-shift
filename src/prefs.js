@@ -37,7 +37,7 @@ export default class NightShiftPreferences extends ExtensionPreferences {
     const timeFormats = [
       [
         "system",
-        gettext("Follow system"),
+        gettext("System"),
         gettext("Uses GNOME's Time Format (Settings › System › Date & Time)"),
       ],
       ["h12", gettext("12-hour"), gettext("6:51 PM · midnight is 12:00 AM")],
