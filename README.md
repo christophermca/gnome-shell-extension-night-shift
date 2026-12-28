@@ -18,10 +18,10 @@ The extension detects whether it is currently day or night at your location and 
 
 - GNOME Shell 49+
 - Internet connection (**required** used one time to get the times for sunrise/sunset for the provided location)
-- gnome-night-shift >= 1.0.3
+- gnome-night-shift >= 2.2.0 (installed in [Post-Install steps](#post-install-steps))
 
 ### Optional
-- Geoclue 2.0 (Included with gnome)
+- Geoclue 2.0 (included with GNOME), for automatic location detection
 
 ## Installation
 
@@ -39,7 +39,7 @@ The extension detects whether it is currently day or night at your location and 
    ```
 3. Log out and back in (GNOME Shell loads a newly installed extension at login), then
    enable the extension in the Extensions app
-4. Ensure location services are enabled in GNOME Settings (GNOME uses Geoclue 2.0 for location detection)
+4. For automatic location detection, turn on Location in GNOME Settings › Privacy › Location
 
 ## Post-Install steps
 
@@ -52,16 +52,16 @@ fetches the sunrise and sunset times. Install it and start its timers with:
 curl -fsSL https://raw.githubusercontent.com/christophermca/gnome-shell-extension-night-shift/main/scripts/install-night-shift-services.sh | sh
 ```
 
-**Note**: The script installs pipx and PyGObject if they're missing (asking for your
-password), installs gnome-night-shift with pipx, and runs `gnome-night-shift setup`.
+**Note**: The script installs pipx if it's missing (asking for your password),
+installs gnome-night-shift with pipx, and runs `gnome-night-shift services setup`.
 [Read it first](scripts/install-night-shift-services.sh) if you like.
 
 <details>
 <summary>Install by hand instead</summary>
 
 ```sh
-pipx install --python /usr/bin/python3 --system-site-packages gnome-night-shift
-gnome-night-shift setup
+pipx install gnome-night-shift
+gnome-night-shift services setup
 ```
 
 </details>
@@ -74,12 +74,15 @@ Run the install command again, or:
 pipx upgrade gnome-night-shift
 ```
 
+Installs made with `--system-site-packages` for an older version keep working after
+upgrading; that option just isn't needed any more.
+
 ### Uninstalling the companion service
 
 Stop and remove the timers, then remove the package:
 
 ```sh
-gnome-night-shift teardown
+gnome-night-shift services teardown
 pipx uninstall gnome-night-shift
 ```
 
@@ -87,8 +90,8 @@ pipx uninstall gnome-night-shift
 
 Once installed and enabled:
 
-1. The extension automatically detects your location with geoclue or uses
-   provided static location.
+1. The extension detects your location with Geoclue, or uses the static location
+   you provide.
 2. It monitors sunrise and sunset times
 
 The Extension will automatically switch your Desktop Style (Mode)
@@ -100,18 +103,21 @@ The Extension will automatically switch your Desktop Style (Mode)
 - `Show Indicator` -- Display an indicator in `Status panel`
 - `Automatic location detection` -- uses location services to determine location
 - `Static Location (manual)` -- uses the user-provided coordinates for location
-- `Time format` -- how sunrise and sunset times are shown in the indicator: follow the
-  system clock, 12-hour (`h12`, or `h11` with midnight as 0:00) or 24-hour (`h23`, or
-  `h24` with midnight as 24:00)
+- `Time format` -- how sunrise and sunset times are shown in the indicator: `System`
+  (GNOME's Time Format, in Settings › System › Date & Time), 12-hour (`h12`, or `h11`
+  with midnight as 0:00) or 24-hour (`h23`, or `h24` with midnight as 24:00)
 
 
 ## Troubleshooting
 
-- **Extension not switching themes**: Ensure Geoclue is running and location services are enabled
-- **Location not detected**: Check that location services are enabled in GNOME Settings
-- **Times never load ("Loading data...")**: run `gnome-night-shift setup`, then check
-  `systemctl --user list-timers | grep -i sun` and
-  `journalctl --user -u get-sunrise-sunset.service -n 20`
+- **Times never load ("Loading data...")**: run `gnome-night-shift services run-once`,
+  then check `journalctl --user -u get-sunrise-sunset.service -n 20`. If the timers
+  aren't listed by `systemctl --user list-timers | grep -i sun`, run
+  `gnome-night-shift services setup`
+- **Location not detected**: turn on Location in GNOME Settings › Privacy › Location,
+  or set a static location in the extension's preferences. The log above says why
+  Geoclue gave no location (`Geoclue refused: …`, `can't reach the system bus`, or no
+  answer within 30 seconds)
 - **API errors**: Verify your internet connection and that
   [api.sunrise-sunset.org](https://sunrise-sunset.org/api) is reachable
 
@@ -129,7 +135,7 @@ pipx run pip download --no-deps --only-binary=:all: \
   --index-url https://test.pypi.org/simple/ --dest ~/night-shift-wheels \
   nocturne-shift gnome-night-shift
 
-pipx install --system-site-packages \
+pipx install \
   --preinstall ~/night-shift-wheels/nocturne_shift-*.whl \
   ~/night-shift-wheels/gnome_night_shift-*.whl
 ```
