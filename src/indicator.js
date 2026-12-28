@@ -148,6 +148,9 @@ export const NightShiftIndicator = GObject.registerClass(
       super.destroy();
     }
 
+    // Handles Displaying time(s) in the format selected by the user [timeFormat].
+    // This will also handle displaying multiple timezones if your system
+    // timezone differs from the selected location.
     _showTimes() {
       const formatter = new FormatSunTime(
         resolveHourCycle(

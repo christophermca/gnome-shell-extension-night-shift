@@ -32,8 +32,6 @@ const STALE_AFTER_HOURS = 48; // fetches run daily; allow a missed one
 const MIN_NOCTURNE_SHIFT_VERSION = "3.0.2";
 const MAX_NOCTURNE_SHIFT_MAJOR_VERSION = "3";
 
-// The extension doesn't start or stop anything: the user runs this once and
-// gnome-night-shift keeps the timers running from then on.
 const SETUP_HINT =
   "To fetch sunrise and sunset times, run once in a terminal: " +
   "curl -fsSL https://raw.githubusercontent.com/christophermca/gnome-shell-extension-night-shift/main/scripts/install-night-shift-services.sh | sh";
@@ -114,6 +112,11 @@ export default class NightShiftExtension extends Extension {
     if (this._shiftChangeId) {
       this._settings.disconnect(this._shiftChangeId);
       this._shiftChangeId = null;
+    }
+
+    if (this._selectedCityId) {
+      this._settings.disconnect(this._selectedCityId);
+      this._selectedCityId = null;
     }
 
     if (this._timesChangedId) {
@@ -208,12 +211,22 @@ export default class NightShiftExtension extends Extension {
         () => this.openPreferences(),
       );
 
+      this._selectedCityId = this._settings.connect(
+        "changed::city",
+        (set, key) => {
+          let newValue = this._settings.get_string(key);
+          log(`[gnome-night-shift] user selected city changed to: ${newValue}`);
+          restartUnit("get-sunrise-sunset.service").catch((e) =>
+            console.error(`[${PROGRAM}] could not restart the fetch: ${e}`),
+          );
+        },
+      );
+
       this._useGeoclueId = this._settings.connect(
         "changed::use-geoclue",
         (set, key) => {
           let newValue = this._settings.get_boolean(key);
           log(`[gnome-night-shift] use-geoclue changed to: ${newValue}`);
-          // fetch the times again with the new location setting
           restartUnit("get-sunrise-sunset.service").catch((e) =>
             console.error(`[${PROGRAM}] could not restart the fetch: ${e}`),
           );

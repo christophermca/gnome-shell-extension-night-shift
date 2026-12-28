@@ -44,6 +44,10 @@
       <summary>timezone id</summary>
       <default>""</default>
     </key>
+    <key name="city" type="s">
+      <summary>selected city</summary>
+      <default>""</default>
+    </key>
     <key name="timestamp" type="s">
       <summary>timestamp of last run</summary>
       <default>""</default>

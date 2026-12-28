@@ -6,11 +6,64 @@ import {
   ExtensionPreferences,
   gettext,
 } from "resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js";
+import { loadCities } from "./cities.js";
+
+const STATIC_LATITUDE = "static-latitude";
+const STATIC_LONGITUDE = "static-longitude";
+const SELECTED_CITY = "city";
+
+export function cityRow(settings, gettext) {
+  const cities = loadCities();
+  const row = new Adw.ComboRow({
+    title: gettext("City"),
+    subtitle: gettext("Select a city"),
+    model: Gtk.StringList.new(cities.map((city) => city.label)),
+    enable_search: true,
+    expression: Gtk.PropertyExpression.new(Gtk.StringObject, null, "string"),
+  });
+
+  if ("search_match_mode" in row)
+    row.search_match_mode = Gtk.StringFilterMatchMode.SUBSTRING;
+  // let syncing = false;
+  const showSavedCity = () => {
+    const latitude = settings.get_string(STATIC_LATITUDE);
+    const longitude = settings.get_string(STATIC_LONGITUDE);
+    const index = cities.findIndex(
+      (city) => city.latitude === latitude && city.longitude === longitude,
+    );
+    // syncing = true;
+    row.set_selected(index + 1);
+    // syncing = false;
+  };
+
+  row.connect("notify::selected", () => {
+    // if (syncing) return;
+    const city = cities[row.get_selected() - 1];
+    if (!city) return;
+    // syncing = true;
+    settings.set_string(SELECTED_CITY, city.label);
+    settings.set_string(STATIC_LATITUDE, city.latitude);
+    settings.set_string(STATIC_LONGITUDE, city.longitude);
+    // syncing = false;
+  });
+
+  const handlers = [
+    settings.connect("changed::static-latitude", () => showSavedCity()),
+    settings.connect("changed::static-longitude", () => showSavedCity()),
+  ];
+  row.connect("destroy", () =>
+    handlers.forEach((id) => settings.disconnect(id)),
+  );
+
+  showSavedCity();
+  return row;
+}
 
 export default class NightShiftPreferences extends ExtensionPreferences {
   fillPreferencesWindow(window) {
     window._settings = this.getSettings();
     window.set_default_size(710, 660);
+    window.title = gettext("Night Shift") + " " + this.metadata["version-name"];
     const staticLocationDescription = gettext(
       "Set the location 'Night Shift' will use to determine sunset/sunrise. Note: This will not affect the computer's clock",
     );
@@ -94,7 +147,7 @@ export default class NightShiftPreferences extends ExtensionPreferences {
     });
 
     const locationSettingsSubgroup = new Adw.PreferencesGroup({
-      title: gettext("Static Location (Manual)"),
+      title: gettext("Static Location"),
       description: staticLocationDescription,
       margin_top: 12,
     });
@@ -112,11 +165,12 @@ export default class NightShiftPreferences extends ExtensionPreferences {
       ),
     });
 
-    const latitude = coordinateRow(gettext("Latitude"), "static-latitude", 90);
+    const city = cityRow(window._settings, gettext);
+    const latitude = coordinateRow(gettext("Latitude"), STATIC_LATITUDE, 90);
 
     const longitude = coordinateRow(
       gettext("Longitude"),
-      "static-longitude",
+      STATIC_LONGITUDE,
       180,
     );
 
@@ -126,8 +180,9 @@ export default class NightShiftPreferences extends ExtensionPreferences {
     locationSettings.add(useGeoclue);
     locationSettings.add(locationSettingsSubgroup);
 
-    locationSettingsSubgroup.add(latitude);
-    locationSettingsSubgroup.add(longitude);
+    locationSettingsSubgroup.add(city);
+    // locationSettingsSubgroup.add(latitude);
+    // locationSettingsSubgroup.add(longitude);
 
     // Create page
     window.add(page);
@@ -184,46 +239,13 @@ export default class NightShiftPreferences extends ExtensionPreferences {
     function coordinateRow(title, key, limit) {
       const row = new Adw.EntryRow({
         title: title,
-        show_apply_button: true,
         input_purpose: Gtk.InputPurpose.NUMBER,
+        editable: false,
       });
 
       window._settings.bind(key, row, "text", Gio.SettingsBindFlags.GET);
-      row.connect("apply", (row) => {
-        const coord = row.get_text().trim();
-        const value = Number(coord);
-        const isValid =
-          coord !== "" && Number.isFinite(value) && Math.abs(value) <= limit;
-
-        if (!isValid) {
-          displayError(row, limit);
-          return; //does not save anything
-        }
-
-        clearError(row);
-        window._settings.set_string(key, coord);
-      });
-
-      row.connect("changed", () => {
-        clearError(row);
-      });
 
       return row;
-    }
-
-    function clearError(row) {
-      row.remove_css_class("error");
-      locationSettingsSubgroup.set_description(staticLocationDescription);
-    }
-
-    function displayError(row, limit) {
-      row.add_css_class("error");
-      locationSettingsSubgroup.set_description(
-        gettext("Enter a number from %d to %d e.g. 45.123").format(
-          -limit,
-          limit,
-        ),
-      );
     }
   }
 }
