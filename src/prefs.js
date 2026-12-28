@@ -10,6 +10,7 @@ import {
 export default class NightShiftPreferences extends ExtensionPreferences {
   fillPreferencesWindow(window) {
     window._settings = this.getSettings();
+    window.set_default_size(710, 660);
     const staticLocationDescription = gettext(
       "Set the location 'Night Shift' will use to determine sunset/sunrise. Note: This will not affect the computer's clock",
     );
