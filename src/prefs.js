@@ -18,33 +18,34 @@ export function cityRow(settings, gettext) {
     title: gettext("City"),
     subtitle: gettext("Select a city"),
     model: Gtk.StringList.new(cities.map((city) => city.label)),
+    use_subtitle: true,
     enable_search: true,
     expression: Gtk.PropertyExpression.new(Gtk.StringObject, null, "string"),
   });
 
   if ("search_match_mode" in row)
     row.search_match_mode = Gtk.StringFilterMatchMode.SUBSTRING;
-  // let syncing = false;
+  let syncing = false;
   const showSavedCity = () => {
     const latitude = settings.get_string(STATIC_LATITUDE);
     const longitude = settings.get_string(STATIC_LONGITUDE);
     const index = cities.findIndex(
       (city) => city.latitude === latitude && city.longitude === longitude,
     );
-    // syncing = true;
-    row.set_selected(index + 1);
-    // syncing = false;
+    syncing = true;
+    row.set_selected(index);
+    syncing = false;
   };
 
   row.connect("notify::selected", () => {
-    // if (syncing) return;
-    const city = cities[row.get_selected() - 1];
+    if (syncing) return;
+    const city = cities[row.get_selected()];
     if (!city) return;
-    // syncing = true;
+    syncing = true;
     settings.set_string(SELECTED_CITY, city.label);
     settings.set_string(STATIC_LATITUDE, city.latitude);
     settings.set_string(STATIC_LONGITUDE, city.longitude);
-    // syncing = false;
+    syncing = false;
   });
 
   const handlers = [

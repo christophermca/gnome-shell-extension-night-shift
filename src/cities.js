@@ -3,8 +3,9 @@ import GWeather from "gi://GWeather?version=4.0";
 export function loadCities() {
   const cities = [];
 
-  const walk = (location, region) => {
+  const walkLinkedList = (location, region) => {
     let child = null;
+
     while ((child = location.next_child(child)) !== null) {
       const level = child.get_level();
       const childRegion =
@@ -12,6 +13,7 @@ export function loadCities() {
 
       if (level === GWeather.LocationLevel.CITY && child.has_coords()) {
         const [latitude, longitude] = child.get_coords();
+
         cities.push({
           label: [child.get_name(), childRegion, child.get_country_name()]
             .filter(Boolean)
@@ -20,10 +22,10 @@ export function loadCities() {
           longitude: longitude.toFixed(4),
         });
       }
-      walk(child, childRegion);
+      walkLinkedList(child, childRegion);
     }
   };
 
-  walk(GWeather.Location.get_world(), null);
+  walkLinkedList(GWeather.Location.get_world(), null);
   return cities.sort((a, b) => a.label.localeCompare(b.label));
 }
