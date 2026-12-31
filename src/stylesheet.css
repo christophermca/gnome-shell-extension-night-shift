@@ -35,3 +35,8 @@
 .night-shift-time StLabel {
   font-feature-settings: "tnum";
 }
+
+.night-shift-location-preferences {
+  margin: 50px;
+  padding-top: 10px;
+}
