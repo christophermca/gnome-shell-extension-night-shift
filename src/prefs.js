@@ -9,13 +9,14 @@ import {
   locationGroup,
   statusGroup,
   generalGroup,
+  aboutGroup,
 } from "./preferences/index.js";
 
 export default class NightShiftPreferences extends ExtensionPreferences {
   fillPreferencesWindow(window) {
     window._settings = this.getSettings();
     window.set_default_size(710, 660);
-    window.title = `${gettext("Night Shift")} Preferences`;
+    window.title = `Preferences`;
 
     const page = new Adw.PreferencesPage({
       title: gettext("General"),
@@ -25,6 +26,7 @@ export default class NightShiftPreferences extends ExtensionPreferences {
     page.add(generalGroup(window._settings));
     page.add(locationGroup(window._settings));
     page.add(statusGroup());
+    page.add(aboutGroup(this));
 
     window.add(page);
   }
