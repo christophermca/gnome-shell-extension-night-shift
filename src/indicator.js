@@ -7,7 +7,7 @@ import St from "gi://St";
 import Gio from "gi://Gio";
 import { gettext as _ } from "resource:///org/gnome/shell/extensions/extension.js";
 
-import { resolveHourCycle, FormatSunTime } from "./timeFormat.js";
+import { resolveHourCycle, FormatSunTime } from "./timeFormat/timeFormat.js";
 
 // A menu row of columns: an optional icon, the location's column, a thin
 // divider line, then the local column. Every row gets the same column

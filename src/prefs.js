@@ -2,6 +2,7 @@ import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 import Gtk from "gi://Gtk";
 import Adw from "gi://Adw";
+import { installedVersion } from "./statusLine.js";
 
 import {
   ExtensionPreferences,
@@ -13,7 +14,7 @@ const STATIC_LATITUDE = "static-latitude";
 const STATIC_LONGITUDE = "static-longitude";
 const SELECTED_CITY = "city";
 
-export function cityRow(settings, gettext) {
+function cityRow(settings, gettext) {
   const cities = loadCities();
   const row = new Adw.ComboRow({
     title: gettext("City"),
@@ -35,7 +36,7 @@ export function cityRow(settings, gettext) {
       (city) => city.latitude === latitude && city.longitude === longitude,
     );
     syncing = true;
-    row.set_selected(index);
+    row.set_selected(index === -1 ? Gtk.INVALID_LIST_POSITION : index);
     syncing = false;
   };
 
@@ -51,8 +52,14 @@ export function cityRow(settings, gettext) {
   });
 
   const handlers = [
-    settings.connect(`changed::${STATIC_LATITUDE}`, () => showSavedCity()),
-    settings.connect(`changed::${STATIC_LONGITUDE}`, () => showSavedCity()),
+    settings.connect(
+      `changed::${STATIC_LATITUDE}`,
+      () => !syncing && showSavedCity(),
+    ),
+    settings.connect(
+      `changed::${STATIC_LONGITUDE}`,
+      () => !syncing && showSavedCity(),
+    ),
   ];
   row.connect("destroy", () =>
     handlers.forEach((id) => settings.disconnect(id)),
@@ -62,15 +69,40 @@ export function cityRow(settings, gettext) {
   return row;
 }
 
+function coordinatesRow(settings) {
+  const row = new Adw.ActionRow({
+    title: gettext("Coordinates"),
+    css_classes: ["property"],
+    subtitle_selectable: true,
+  });
+
+  const show = () => {
+    const latitude = settings.get_string(STATIC_LATITUDE);
+    const longitude = settings.get_string(STATIC_LONGITUDE);
+    row.set_subtitle(
+      latitude && longitude ? `${latitude}, ${longitude}` : gettext("Not set"),
+    );
+  };
+
+  const handlers = [
+    settings.connect(`changed::${STATIC_LATITUDE}`, show),
+    settings.connect(`changed::${STATIC_LONGITUDE}`, show),
+  ];
+
+  row.connect("destroy", () =>
+    handlers.forEach((id) => settings.disconnect(id)),
+  );
+
+  show();
+  return row;
+
+  return row;
+}
 export default class NightShiftPreferences extends ExtensionPreferences {
   fillPreferencesWindow(window) {
     window._settings = this.getSettings();
     window.set_default_size(710, 660);
     window.title = `${gettext("Night Shift")} Preferences ${this.metadata["version-name"]}`;
-
-    const staticLocationDescription = gettext(
-      "Set the location 'Night Shift' will use to determine sunset/sunrise. Note: This will not affect the computer's clock",
-    );
 
     // Create GUI
     const page = new Adw.PreferencesPage({
@@ -83,6 +115,61 @@ export default class NightShiftPreferences extends ExtensionPreferences {
       title: gettext("General"),
     });
 
+    function statusRow() {
+      const icon = new Gtk.Image({
+        icon_name: "content-loading-symbolic",
+        valign: Gtk.Align.START, // level with the first line if the test wraps
+      });
+
+      const label = new Gtk.Label({
+        label: gettext("Checking gnome-night-shift..."),
+        css_classes: ["caption"],
+        wrap: true,
+        xalign: 0,
+        selectable: true,
+      });
+
+      const line = new Gtk.Box({
+        spacing: 6,
+        halign: Gtk.Align.START,
+        css_classes: ["dim-label"],
+      });
+
+      const buildStatusLine = (iconName, text) => {
+        icon.icon_name = iconName;
+        label.label = text;
+      };
+
+      line.append(icon);
+      line.append(label);
+
+      installedVersion()
+        .then((version) =>
+          version
+            ? buildStatusLine(
+                "emblem-ok-symbolic",
+                gettext("gnome-night-shift %s").replace("%s", version),
+              )
+            : buildStatusLine(
+                "dialog-warning-symbolic",
+                gettext("gnome-night-shift is not installed"),
+              ),
+        )
+        .catch((error) =>
+          buildStatusLine(
+            "dialog-error-symbolic",
+            gettext("gnome-night-shift doesn't run: %s").replace(
+              "%s",
+              error.message,
+            ),
+          ),
+        );
+
+      const status = new Adw.PreferencesGroup();
+
+      status.add(line);
+      return status;
+    }
     /*
      * Time format
      *
@@ -150,7 +237,6 @@ export default class NightShiftPreferences extends ExtensionPreferences {
         ),
       });
 
-      // locationSettings.add_css_class("night-shift-location-preferences");
       const city = cityRow(settings, gettext);
       const coordinates = coordinatesRow(settings);
 
@@ -198,6 +284,7 @@ export default class NightShiftPreferences extends ExtensionPreferences {
 
     page.add(general);
     page.add(locationGroup(window._settings));
+    page.add(statusRow());
 
     // Create page
     window.add(page);
@@ -233,37 +320,5 @@ export default class NightShiftPreferences extends ExtensionPreferences {
         window._settings.set_string("time-format", choices[selectedIndex]);
       }
     });
-
-    function coordinatesRow(settings) {
-      const row = new Adw.ActionRow({
-        title: gettext("Coordinates"),
-        css_classes: ["property"],
-        subtitle_selectable: true,
-      });
-
-      const show = () => {
-        const latitude = settings.get_string(STATIC_LATITUDE);
-        const longitude = settings.get_string(STATIC_LONGITUDE);
-        row.set_subtitle(
-          latitude && longitude
-            ? `${latitude}, ${longitude}`
-            : gettext("Not set"),
-        );
-      };
-
-      const handlers = [
-        settings.connect(`changed::${STATIC_LATITUDE}`, show),
-        settings.connect(`changed::${STATIC_LONGITUDE}`, show),
-      ];
-
-      row.connect("destroy", () =>
-        handlers.forEach((id) => settings.disconnect(id)),
-      );
-
-      return row;
-      show();
-
-      return row;
-    }
   }
 }

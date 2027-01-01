@@ -3,7 +3,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { resolveHourCycle, FormatSunTime } from "../src/timeFormat.js";
+import {
+  resolveHourCycle,
+  FormatSunTime,
+} from "../src/timeFormat/timeFormat.js";
 
 assert.equal(
   process.env.TZ,
