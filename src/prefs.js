@@ -20,12 +20,12 @@ function cityRow(settings, gettext) {
     title: gettext("City"),
     subtitle: gettext("Select a city"),
     model: Gtk.StringList.new(cities.map((city) => city.label)),
+    css_classes: ["property"],
     use_subtitle: true,
     enable_search: true,
     expression: Gtk.PropertyExpression.new(Gtk.StringObject, null, "string"),
   });
 
-  row.add_css_class("property");
   if ("search_match_mode" in row)
     row.search_match_mode = Gtk.StringFilterMatchMode.SUBSTRING;
   let syncing = false;
@@ -98,6 +98,7 @@ function coordinatesRow(settings) {
 
   return row;
 }
+
 export default class NightShiftPreferences extends ExtensionPreferences {
   fillPreferencesWindow(window) {
     window._settings = this.getSettings();
@@ -170,6 +171,7 @@ export default class NightShiftPreferences extends ExtensionPreferences {
       status.add(line);
       return status;
     }
+
     /*
      * Time format
      *
