@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import {
   resolveHourCycle,
   FormatSunTime,
+  gmtOffset,
 } from "../src/timeFormat/timeFormat.js";
 
 assert.equal(
@@ -161,7 +162,6 @@ test("a difference of more than one day says days", () => {
 });
 
 test("gmtOffset shows the location's offset as GMT±H:MM", async () => {
-  const { gmtOffset } = await import("../src/timeFormat.js");
   const winter = new Date("2026-01-15T12:00:00Z");
   const summer = new Date("2026-07-15T12:00:00Z");
   assert.equal(gmtOffset(winter, "America/Detroit"), "GMT-5:00");
