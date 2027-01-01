@@ -103,7 +103,7 @@ export default class NightShiftPreferences extends ExtensionPreferences {
   fillPreferencesWindow(window) {
     window._settings = this.getSettings();
     window.set_default_size(710, 660);
-    window.title = `${gettext("Night Shift")} Preferences ${this.metadata["version-name"]}`;
+    window.title = `${gettext("Night Shift")} Preferences`;
 
     // Create GUI
     const page = new Adw.PreferencesPage({
@@ -183,7 +183,7 @@ export default class NightShiftPreferences extends ExtensionPreferences {
       [
         "system",
         gettext("System"),
-        gettext("Uses GNOME's Time Format (Settings › System › Date & Time)"),
+        gettext("Uses GNOME's time format (Settings › System › Date & Time"),
       ],
       ["h12", gettext("12-hour"), gettext("6:51 PM · midnight is 12:00 AM")],
       ["h23", gettext("24-hour"), gettext("18:51 · midnight is 00:00")],
@@ -248,7 +248,7 @@ export default class NightShiftPreferences extends ExtensionPreferences {
       useGeoclue.set_subtitle(
         GLib.markup_escape_text(
           gettext(
-            "Needs Location Services on (Settings › Privacy & Security › Location)",
+            "Needs Location Services enabled (Settings › Privacy & Security › Location)",
           ),
           -1,
         ),
@@ -278,7 +278,7 @@ export default class NightShiftPreferences extends ExtensionPreferences {
     //General ROWS
     const showIndicator = new Adw.SwitchRow({
       title: gettext("Show indicator"),
-      subtitle: gettext("Whether to show the panel indicator"),
+      subtitle: gettext("Display Night Shift icon in AppIndicators"),
     });
 
     general.add(showIndicator);
