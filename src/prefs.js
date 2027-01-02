@@ -16,7 +16,7 @@ export default class NightShiftPreferences extends ExtensionPreferences {
   fillPreferencesWindow(window) {
     window._settings = this.getSettings();
     window.set_default_size(710, 660);
-    window.title = `Preferences`;
+    window.title = `${gettext("Preferences")}`;
 
     const page = new Adw.PreferencesPage({
       title: gettext("General"),
